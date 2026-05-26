@@ -18,7 +18,7 @@ services:
       - "3000:3000"
     environment:
       - PORT=3000
-      - FLOWISE_API_KEY=your_flowise_api_key
+      - FLOWISE_API_KEY=${FLOWISE_API_KEY}
     volumes:
       - flowise_data:/root/.flowise
     restart: always
@@ -46,7 +46,7 @@ services:
     volumes:
       - ./pipelines:/app/pipelines
     environment:
-      - PIPELINE_API_KEY=0p3n-w3bu!
+      - PIPELINE_API_KEY=${PIPELINE_API_KEY}
     restart: always
     depends_on:
       - openwebui
@@ -58,7 +58,7 @@ services:
       - "7474:7474"
       - "7687:7687"
     environment:
-      - NEO4J_AUTH=neo4j/Janiraoy@565
+      - NEO4J_AUTH=${NEO4J_AUTH}
       - NEO4J_dbms_default__listen__address=0.0.0.0
       - NEO4J_server_default__listen__address=0.0.0.0
       - NEO4J_PLUGINS=["apoc"]

@@ -1,5 +1,7 @@
 
 
+import os
+from dotenv import load_dotenv
 from langchain_neo4j import Neo4jGraph, GraphCypherQAChain
 from langchain.prompts import PromptTemplate
 from langchain_core.prompts import ChatPromptTemplate, SystemMessagePromptTemplate, HumanMessagePromptTemplate
@@ -8,6 +10,8 @@ import time
 from langchain_core.messages import AIMessage
 from langchain_core.runnables import Runnable
 from infomaniak import combined_query
+
+load_dotenv()
 #from sentence_transformers import SentenceTransformer, util 
 
 def format_with_history(user_question: str, chat_history: list, max_history_length: int = 5) -> str:
@@ -40,13 +44,17 @@ def load_rag_retrievers(
     base_url: str = "https://ailab.cic-swiss.ch",
     weaviate_url: str = "http://localhost:8080",
     index_name: str = "DocumentIndex",
-    neo4j_url: str = "bolt://localhost:7687",
-    neo4j_user: str = "neo4j",
-    neo4j_password: str = "Janiraoy@565",
+    neo4j_url: str = None,
+    neo4j_user: str = None,
+    neo4j_password: str = None,
     max_history_length: int = 5,
 
     
 ):
+    neo4j_url = neo4j_url or os.getenv("NEO4J_URI", "bolt://localhost:7687")
+    neo4j_user = neo4j_user or os.getenv("NEO4J_USERNAME", "neo4j")
+    neo4j_password = neo4j_password or os.getenv("NEO4J_PASSWORD")
+
     formatted_history = format_with_history(user_input, history, max_history_length)
     # Vector retriever from Weaviate
 

@@ -1,7 +1,10 @@
 import os
 import json
 from pathlib import Path
+from dotenv import load_dotenv
 from docling.document_converter import DocumentConverter
+
+load_dotenv()
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain_community.embeddings import OllamaEmbeddings
 from langchain_community.vectorstores import Weaviate
@@ -64,9 +67,6 @@ def ingest_documents(folder_path: str = "./documents", name: str = "Pascal RAG")
     weaviate_url = "http://localhost:8080"
 
     # Neo4j setup
-    os.environ["NEO4J_URI"] = "bolt://localhost:7687"
-    os.environ["NEO4J_USERNAME"] = "neo4j"
-    os.environ["NEO4J_PASSWORD"] = "Janiraoy@565"
     graph = Neo4jGraph(refresh_schema=False)
     llm = ChatInfomaniak(model="llama3", temperature=0.7)
     llm_transformer = LLMGraphTransformer(llm=llm)

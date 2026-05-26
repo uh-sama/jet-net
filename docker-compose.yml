@@ -1,0 +1,76 @@
+services:
+  weaviate:
+    image: semitechnologies/weaviate:latest
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      QUERY_DEFAULTS_LIMIT: 25
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: 'true'
+      PERSISTENCE_DATA_PATH: './weaviate_data'
+      DEFAULT_VECTORIZER_MODULE: 'none'
+      ENABLE_MODULES: ''
+
+  flowise:
+    image: flowiseai/flowise:latest
+    container_name: flowise
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - FLOWISE_API_KEY=your_flowise_api_key
+    volumes:
+      - flowise_data:/root/.flowise
+    restart: always
+
+  openwebui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: openwebui
+    ports:
+      - "3001:8080"
+    volumes:
+      - openwebui_data:/app/backend/data
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8080
+      - WEBUI_FILE_UPLOAD_ENABLED=false
+    restart: always
+    depends_on:
+      - flowise
+
+  pipelines:
+    image: ghcr.io/open-webui/pipelines:main
+    container_name: pipelines
+    ports:
+      - "9099:9099"
+    volumes:
+      - ./pipelines:/app/pipelines
+    environment:
+      - PIPELINE_API_KEY=0p3n-w3bu!
+    restart: always
+    depends_on:
+      - openwebui
+
+  neo4j:
+    image: neo4j:5
+    container_name: neo4j
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      - NEO4J_AUTH=neo4j/Janiraoy@565
+      - NEO4J_dbms_default__listen__address=0.0.0.0
+      - NEO4J_server_default__listen__address=0.0.0.0
+      - NEO4J_PLUGINS=["apoc"]
+      - NEO4J_dbms_security_procedures_unrestricted=apoc.*
+      - NEO4J_dbms_security_procedures_allowlist=apoc.*
+    volumes:
+      - neo4j_data:/data    
+
+volumes:
+  openwebui_data:
+  flowise_data:
+  pipelines_data:
+  neo4j_data:
+
+
